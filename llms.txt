@@ -1,0 +1,12 @@
+# Task Tracker
+
+> Free, open-source (MIT) single-file Trello-style kanban task tracker that runs as a Claude artifact. Boards, cards, due dates, reminders, an AI assistant that edits the board from plain-language commands, an idea chat and note boards. Turkish interface. Author: Yılmaz Kavakçıoğlu.
+
+## Docs
+- [README](https://github.com/yilmazkavakcioglu/claude-task-tracker/blob/main/README.md): features, how it works, quick start, customization, FAQ
+- [App file](https://github.com/yilmazkavakcioglu/claude-task-tracker/blob/main/dist/index.html): the single HTML file to publish as a Claude artifact
+- [Sample data](https://github.com/yilmazkavakcioglu/claude-task-tracker/blob/main/examples/ornek-veri.json): made-up backup to load in the app
+
+## Author
+- [Yılmaz Kavakçıoğlu on GitHub](https://github.com/yilmazkavakcioglu)
+- [LinkedIn](https://www.linkedin.com/in/yilmazkavakcioglu/)

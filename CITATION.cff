@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use or reference this software, please cite it as below."
+title: "Task Tracker: a Trello-style task tracker that runs as a Claude artifact"
+type: software
+authors:
+  - family-names: "Kavakçıoğlu"
+    given-names: "Yılmaz"
+version: 1.0.0
+date-released: 2026-12-02
+license: MIT
+repository-code: "https://github.com/yilmazkavakcioglu/claude-task-tracker"
+keywords:
+  - claude
+  - claude-artifacts
+  - task-tracker
+  - kanban
+  - productivity
+  - trello-alternative

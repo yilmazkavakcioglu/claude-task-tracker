@@ -1,0 +1,267 @@
+{
+ "version": 1,
+ "upgraded": 1,
+ "boards": [
+  {
+   "id": "cd47faec67ae",
+   "name": "İşlerim"
+  }
+ ],
+ "lists": [
+  {
+   "boardId": "cd47faec67ae",
+   "color": "#2457e6",
+   "id": "5e33da78241c",
+   "name": "Yapılacak",
+   "order": 0
+  },
+  {
+   "boardId": "cd47faec67ae",
+   "color": "#d88e00",
+   "id": "360840ef484d",
+   "name": "İşlemde",
+   "order": 1
+  },
+  {
+   "boardId": "cd47faec67ae",
+   "color": "#17915a",
+   "done": true,
+   "id": "2f46fee89796",
+   "name": "Bitti",
+   "order": 2
+  }
+ ],
+ "cards": [
+  {
+   "archived": false,
+   "assigneeId": null,
+   "attachments": [],
+   "checklist": [],
+   "comments": [],
+   "coverId": null,
+   "customerId": "m1",
+   "desc": "",
+   "done": false,
+   "doneAt": null,
+   "due": "2026-12-05T18:00",
+   "labels": [
+    "lb2"
+   ],
+   "notified": {},
+   "remindBefore": 1440,
+   "repeat": "",
+   "starred": false,
+   "start": null,
+   "stars": 3,
+   "id": "c1",
+   "title": "Örnek Müşteri A için haftalık içerik planı",
+   "listId": "5e33da78241c",
+   "order": 0,
+   "createdAt": "2026-12-01T09:00:00.000Z"
+  },
+  {
+   "archived": false,
+   "assigneeId": null,
+   "attachments": [],
+   "checklist": [],
+   "comments": [],
+   "coverId": null,
+   "customerId": "m2",
+   "desc": "",
+   "done": false,
+   "doneAt": null,
+   "due": "2026-12-04T12:00",
+   "labels": [
+    "lb1"
+   ],
+   "notified": {},
+   "remindBefore": 1440,
+   "repeat": "",
+   "starred": false,
+   "start": null,
+   "stars": 0,
+   "id": "c2",
+   "title": "Örnek Müşteri B reklam raporunu gönder",
+   "listId": "5e33da78241c",
+   "order": 1,
+   "createdAt": "2026-12-01T09:00:00.000Z"
+  },
+  {
+   "archived": false,
+   "assigneeId": null,
+   "attachments": [],
+   "checklist": [],
+   "comments": [],
+   "coverId": null,
+   "customerId": "m1",
+   "desc": "",
+   "done": false,
+   "doneAt": null,
+   "due": null,
+   "labels": [
+    "lb3"
+   ],
+   "notified": {},
+   "remindBefore": 1440,
+   "repeat": "",
+   "starred": false,
+   "start": null,
+   "stars": 2,
+   "id": "c3",
+   "title": "Yeni görsel talebini aç",
+   "listId": "360840ef484d",
+   "order": 0,
+   "createdAt": "2026-12-01T09:00:00.000Z"
+  },
+  {
+   "archived": false,
+   "assigneeId": null,
+   "attachments": [],
+   "checklist": [],
+   "comments": [],
+   "coverId": null,
+   "customerId": null,
+   "desc": "",
+   "done": false,
+   "doneAt": null,
+   "due": "2026-12-10T17:00",
+   "labels": [],
+   "notified": {},
+   "remindBefore": 1440,
+   "repeat": "",
+   "starred": false,
+   "start": null,
+   "stars": 0,
+   "id": "c4",
+   "title": "Aylık özet sunumunu hazırla",
+   "listId": "360840ef484d",
+   "order": 1,
+   "createdAt": "2026-12-01T09:00:00.000Z"
+  },
+  {
+   "archived": false,
+   "assigneeId": null,
+   "attachments": [],
+   "checklist": [],
+   "comments": [],
+   "coverId": null,
+   "customerId": null,
+   "desc": "",
+   "done": true,
+   "doneAt": "2026-12-01T15:00:00.000Z",
+   "due": null,
+   "labels": [],
+   "notified": {},
+   "remindBefore": 1440,
+   "repeat": "",
+   "starred": false,
+   "start": null,
+   "stars": 0,
+   "id": "c5",
+   "title": "Geçen haftanın raporu",
+   "listId": "2f46fee89796",
+   "order": 0,
+   "createdAt": "2026-12-01T09:00:00.000Z"
+  }
+ ],
+ "labels": [
+  {
+   "id": "lb1",
+   "name": "Reklam",
+   "color": "#1f845a"
+  },
+  {
+   "id": "lb2",
+   "name": "İçerik",
+   "color": "#b65c02"
+  },
+  {
+   "id": "lb3",
+   "name": "Görsel",
+   "color": "#946f00"
+  },
+  {
+   "id": "lb4",
+   "name": "Acil",
+   "color": "#c9372c"
+  }
+ ],
+ "customers": [
+  {
+   "id": "m1",
+   "name": "Örnek Müşteri A",
+   "notes": "Örnek not: haftalık içerik ister."
+  },
+  {
+   "id": "m2",
+   "name": "Örnek Müşteri B",
+   "notes": ""
+  }
+ ],
+ "journals": [],
+ "people": [
+  {
+   "id": "p1",
+   "name": "Ben"
+  }
+ ],
+ "agents": [
+  {
+   "id": "3694780a0ea7",
+   "instructions": "Tarihi geçen ve yaklaşan işleri kontrol et. En önemlilerini kısaca bildir ve \"yaptın mı?\" diye sor.",
+   "lastRun": null,
+   "name": "Takipçi",
+   "perms": {
+    "edit": false,
+    "notify": true,
+    "web": false
+   },
+   "schedule": {
+    "hours": 4,
+    "time": "09:00",
+    "type": "manual"
+   }
+  },
+  {
+   "id": "02f555f0ca18",
+   "instructions": "Verilen konuyu bildiklerinle incele. Kısa ve net Türkçe özet yaz; güncel doğrulama gerektiren noktaları belirt.",
+   "lastRun": null,
+   "name": "Araştırmacı",
+   "perms": {
+    "edit": true,
+    "notify": false,
+    "web": false
+   },
+   "schedule": {
+    "hours": 4,
+    "time": "09:00",
+    "type": "manual"
+   }
+  },
+  {
+   "id": "1252b4826a1f",
+   "instructions": "Son hareketlere bakarak kısa bir özet rapor yaz: biten, bekleyen, geciken işler; kim ne yaptı.",
+   "lastRun": null,
+   "name": "Raporcu",
+   "perms": {
+    "edit": false,
+    "notify": false,
+    "web": false
+   },
+   "schedule": {
+    "hours": 4,
+    "time": "09:00",
+    "type": "manual"
+   }
+  }
+ ],
+ "runs": [],
+ "activity": [],
+ "settings": {
+  "autostart": false,
+  "dailyRunLimit": 20,
+  "followUpTime": "10:00",
+  "model": "claude-sonnet-5-5",
+  "tier": "default"
+ }
+}

@@ -2,6 +2,8 @@
 
 **Task Tracker is a free, open-source (MIT), single-file kanban task tracker built to run inside Claude as an artifact.** It gives you Trello-style boards and cards, due dates and reminders, an AI assistant that edits your board from plain-language commands, an idea chat, note boards and a small cloud mascot named Puf. No server, no sign-up: one HTML file.
 
+![Task Tracker board with sample data](assets/screenshot-board.png)
+
 > The interface is in Turkish. Arayüz Türkçedir — Türkçe açıklama aşağıda.
 
 **Author:** [Yılmaz Kavakçıoğlu](https://github.com/yilmazkavakcioglu) · **License:** MIT · **Version:** 1.0.0

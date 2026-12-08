@@ -5,6 +5,10 @@
   {
    "id": "cd47faec67ae",
    "name": "İşlerim"
+  },
+  {
+   "id": "c69561d61652",
+   "name": "Müşteri Performans Takip"
   }
  ],
  "lists": [
@@ -27,6 +31,30 @@
    "color": "#17915a",
    "done": true,
    "id": "2f46fee89796",
+   "name": "Bitti",
+   "order": 2
+  },
+  {
+   "boardId": "c69561d61652",
+   "color": "#6c7a90",
+   "done": false,
+   "id": "ml0",
+   "name": "Yapılacak",
+   "order": 0
+  },
+  {
+   "boardId": "c69561d61652",
+   "color": "#d88e00",
+   "done": false,
+   "id": "ml1",
+   "name": "İşlemde",
+   "order": 1
+  },
+  {
+   "boardId": "c69561d61652",
+   "color": "#17915a",
+   "done": true,
+   "id": "ml2",
    "name": "Bitti",
    "order": 2
   }
@@ -263,5 +291,32 @@
   "followUpTime": "10:00",
   "model": "claude-sonnet-5-5",
   "tier": "default"
- }
+ },
+ "mnNotes": [
+  {
+   "id": "n1",
+   "title": "Örnek Müşteri A",
+   "text": "Kasım Ayı Gelen İçerikler\n---\nürün tanıtım videosu – 12.11\nkampanya görseli – 20.11",
+   "color": "#fff3a8",
+   "x": 8,
+   "y": 10,
+   "w": 320,
+   "h": 260,
+   "min": false,
+   "at": "2026-12-01T09:00:00.000Z"
+  },
+  {
+   "id": "n2",
+   "title": "Örnek Müşteri B",
+   "text": "Aralık Ayı Gelen İçerikler\n---\nyılbaşı gönderisi – 03.12",
+   "color": "#cfeeff",
+   "x": 340,
+   "y": 10,
+   "w": 320,
+   "h": 260,
+   "min": false,
+   "at": "2026-12-01T09:00:00.000Z"
+  }
+ ],
+ "mnLog": []
 }

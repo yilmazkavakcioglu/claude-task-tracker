@@ -43,7 +43,7 @@ function defaults() {
       agent('Araştırmacı', 'Verilen konuyu web üzerinde araştır. Kısa, net, kaynak adresli Türkçe özet yaz.', { web: true, edit: true }),
       agent('Raporcu', 'Son hareketlere bakarak kısa bir özet rapor yaz: biten, bekleyen, geciken işler; kim ne yaptı.', {})
     ],
-    runs: [], activity: [], aiNotes: [], aiChats: [], aiBoards: [],
+    runs: [], activity: [], aiNotes: [], aiChats: [], aiBoards: [], mnNotes: [], mnLog: [],
     settings: { model: 'claude-sonnet-5-5', followUpTime: '10:00', autostart: false, dailyRunLimit: 20 }
   };
 }
@@ -221,13 +221,13 @@ function createStore(data, onChange = () => {}, clock = () => new Date()) {
     'journal.add'(p) {
       const customer = has('customers', p.ownerId);
       if (!customer) find('people', p.ownerId);
-      const kind = customer && ['sent', 'ask'].includes(p.kind) ? p.kind : 'note';
+      const kind = customer && ['done', 'sent', 'ask'].includes(p.kind) ? p.kind : 'note';
       const body = String(p.text ?? '').trim().slice(0, 1000);
       if (!body && !p.file) throw new Error('Bir not yaz');
       if (!/^\d{4}-\d{2}-\d{2}$/.test(p.date)) throw new Error('Tarih seç');
       let j = data.journals.find(x => x.id === p.ownerId);
       if (!j) data.journals.push(j = { id: p.ownerId, items: [] });
-      if (j.items.length >= 150) throw new Error('Bu kayıtta not sınırı (150) doldu; eski notlardan sil.');
+      if (j.items.length >= 400) throw new Error('Bu kayıtta sınır (400) doldu; eski kayıtlardan sil.');
       j.items.push({ id: id(), kind, text: body, date: p.date, tone: kind !== 'ask' && ['good', 'bad'].includes(p.tone) ? p.tone : '',
         received: null, file: p.file || null, fileName: p.file ? String(p.fileName).slice(0, 120) : null });
     },
@@ -240,6 +240,7 @@ function createStore(data, onChange = () => {}, clock = () => new Date()) {
       const c = { id: id(), ...f }; data.customers.push(c); log(who, `${c.name} müşterisi eklendi`, null, { customerId: c.id }); return c;
     },
     'customer.delete'(p, who) { const x = find('customers', p.id); data.customers = data.customers.filter(c => c !== x); data.cards.forEach(c => { if (c.customerId === x.id) c.customerId = null; }); data.journals = data.journals.filter(j => j.id !== x.id); log(who, `${x.name} müşterisi silindi`); },
+    'customer.archive'(p, who) { const x = find('customers', p.id); x.archived = !!p.on; log(who, `${x.name} müşterisi ${x.archived ? 'arşivlendi' : 'geri getirildi'}`, null, { customerId: x.id }); },
     'person.add'(p) { data.people.push({ id: id(), name: text(p.name, 'Kişi adı') }); },
     'person.delete'(p) { if (data.people.length < 2) throw new Error('Son kişi silinemez'); data.people = data.people.filter(x => x.id !== p.id); data.journals = data.journals.filter(j => j.id !== p.id); data.cards.forEach(c => { if (c.assigneeId === p.id) c.assigneeId = null; }); },
     'label.add'(p) { const l = { id: id(), name: text(p.name, 'Etiket adı').slice(0, 40), color: COLOR_RE.test(p.color) ? p.color : '#5e4db2' }; data.labels.push(l); return l; },

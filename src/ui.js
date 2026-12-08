@@ -84,7 +84,8 @@ function cardEl(c, listId, showBoard) {
   const done = c.checklist.filter(i => i.done).length;
   const level = c.stars || 0, reorder = !showBoard, sorted = reorder && !!S.lists.find(l => l.id === listId)?.sort;
   const tags = (c.labels || []).map(id => S.labels.find(l => l.id === id)).filter(Boolean);
-  return h('div', { class: `card p${level}` + (c.done ? ' done' : ''), draggable: reorder, tabIndex: 0, onclick: () => openCard(c.id),
+  const doneAt = c.done && c.doneAt ? new Date(c.doneAt) : null, doneStamp = doneAt && !isNaN(doneAt) ? `${String(doneAt.getDate()).padStart(2, '0')}.${String(doneAt.getMonth() + 1).padStart(2, '0')}.${String(doneAt.getFullYear()).slice(2)}` : '';
+  return h('div', { class: `card p${level}` + (c.done ? ' done' : '') + (doneStamp ? ' stamped' : ''), draggable: reorder, tabIndex: 0, onclick: () => openCard(c.id),
     onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) openCard(c.id); },
     ondragstart: reorder && (e => { e.dataTransfer.setData('text/card', c.id); e.currentTarget.classList.add('dragging'); }),
     ondragend: reorder && (e => { e.currentTarget.classList.remove('dragging'); clearDrop(); }),
@@ -92,6 +93,7 @@ function cardEl(c, listId, showBoard) {
     ondrop: reorder && (e => { const id = e.dataTransfer.getData('text/card'); if (!id) return; e.preventDefault(); e.stopPropagation(); const after = lowerHalf(e); clearDrop();
       e.currentTarget.closest('.list')?.classList.remove('over'); if (id !== c.id) dropBeside(id, c, listId, after); }) },
     doneButton(c),
+    doneStamp ? h('time', { class: 'donedate', datetime: c.doneAt, title: 'Bitiş tarihi' }, doneStamp) : null,
     h('div', { class: 'body' }, tags.length ? h('div', { class: 'labels' }, tags.map(l => h('span', { class: 'lab', style: labelStyle(l.color) }, l.name))) : null,
       h('div', { class: 'title' }, c.title),
       h('div', { class: 'meta' }, dueTag(c),
@@ -141,8 +143,9 @@ const views = {
         h('div', { class: 'cards' }, cards.map(c => cardEl(c, l.id))), quick);
     });
     const board = S.boards.find(b => b.id === boardId);
+    const notes = mnView();
     return [h('div', { class: 'board-head' }, h('h1', null, board.name)),
-      h('div', { class: 'board' }, columns, button('+ Alan ekle', () => editList(), 'add-list'))];
+      h('div', { class: 'board' + (notes ? ' short' : '') }, columns, button('+ Alan ekle', () => editList(), 'add-list')), ...(notes ? [notes] : [])];
   },
   bugun() {
     const open = S.cards.filter(c => !c.done && !c.archived && c.due).sort((a, b) => (b.stars || 0) - (a.stars || 0) || a.due.localeCompare(b.due));
@@ -160,8 +163,7 @@ const views = {
     return [h('div', { class: 'column' }, seen.size ? out : h('p', { class: 'empty' }, 'Bu hafta için tarihli işin yok. Bir karta tarih verince burada görünür.'))];
   },
   yapayzeka() { return [aiView()]; },
-
-  isgelistirme() { return [h('section', { class: 'panel' }, h('h2', null, 'İş Geliştirme'), h('p', null, 'Not panoları sağ üstte, fikir sohbeti sağ altta.'))]; },
+  isgelistirme() { return [h('h1', null, 'İş Geliştirme'), h('p', { class: 'dim' }, 'Sağ üstte not panoların, sağ altta yapay zeka ile fikir sohbetin var. Müşterilerini (Müşteriler bölümü) konu olarak seçebilirsin.')]; },
   performans() { return [owner ? ownerView() : overview()]; },
   ayarlar() {
     const d = S.desktop;
@@ -178,8 +180,10 @@ const views = {
         h('div', { class: 'row' }, button('Bağla', aiConnect, 'primary'), aiOff ? null : button('Pasif et', aiDisable)),
         aiNote ? h('p', { class: 'dim', role: 'status' }, aiNote) : null),
       h('section', { class: 'panel' }, h('h2', null, 'Maskot ve notlar'),
-        h('div', { class: 'row' }, button(pufOff ? 'Maskotu göster' : 'Maskotu gizle', pufToggle), button(`Sohbet geçmişini temizle (${(S.aiChats || []).reduce((n, c) => n + c.msgs.length, 0)})`, () => confirmBox('Tüm İş Geliştirme sohbet geçmişi silinsin mi? Geri alınamaz.', 'Evet, sil', () => { devChatClearAll(); toast('Sohbet geçmişi silindi'); render(); }), 'danger-text'), button(`Yapay zeka notlarını temizle (${(S.aiNotes || []).length})`, () => confirmBox('Tüm yapay zeka notları silinsin mi? Geri alınamaz.', 'Evet, sil', () => { devNotesClear(); toast('Notlar silindi'); render(); }), 'danger-text')),
+        h('div', { class: 'row' }, button(pufOff ? 'Maskotu göster' : 'Maskotu gizle', pufToggle), button(pufAssist ? 'Asistan modunu kapat' : 'Asistan modunu aç', pufAssistToggle, pufAssist ? '' : 'primary'), button(`Sohbet geçmişini temizle (${(S.aiChats || []).reduce((n, c) => n + c.msgs.length, 0)})`, () => confirmBox('Tüm İş Geliştirme sohbet geçmişi silinsin mi? Geri alınamaz.', 'Evet, sil', () => { devChatClearAll(); toast('Sohbet geçmişi silindi'); render(); }), 'danger-text'), button(`Yapay zeka notlarını temizle (${(S.aiNotes || []).length})`, () => confirmBox('Tüm yapay zeka notları silinsin mi? Geri alınamaz.', 'Evet, sil', () => { devNotesClear(); toast('Notlar silindi'); render(); }), 'danger-text')),
+        h('p', { class: 'dim' }, 'Asistan modu açıkken Puf zaman zaman bugünün ve geciken işleri hatırlatır; ona ilk dokunuşta "Bugün neler var?" diye sorar.'),
         h('p', { class: 'dim' }, 'Notlar İş Geliştirme sohbetinden çıkan kısa marka notlarıdır. Tek tek silmek için sohbetteki Notlar’ı aç.')),
+      agSettings(), // [agents]
       archivePanel(),
       h('section', { class: 'panel' }, h('h2', null, 'Yedek'), h('div', { class: 'row' },
         button('Yedeği indir', async () => { if (await call('exportData') === true) toast('Yedek indirildi'); }), button('Yedekten yükle', () => file.click()), file)))];
@@ -252,6 +256,14 @@ function editBoard(b) {
     remove: b && S.boards.length > 1 ? async () => { const ok = await act('board.delete', { id: b.id }); if (ok === false) toast('Önce bölümdeki işleri taşı ya da Ayarlar → Arşiv bölümünden kalıcı sil.'); return ok; } : null,
     removeText: `"${b?.name}" bölümü silinsin mi?` });
 }
+function removeClient(cu, after) {
+  const d = modal(close => h('div', { class: 'confirm' }, h('p', null, `"${cu.name}" için ne yapılsın?`),
+    h('p', { class: 'dim' }, 'Arşivle: listelerden kalkar, işlem geçmişi ve notlar saklanır; Performans → Arşivlenen müşteriler’den geri getirilir. Kalıcı sil: notlar ve işlem kayıtları da gider. Kartlar hiçbir durumda silinmez.'),
+    h('div', { class: 'row end' }, button('Vazgeç', close),
+      button('Arşivle', async () => { if (await act('customer.archive', { id: cu.id, on: true }) !== false) { close(); after?.(); } }, 'primary'),
+      button('Kalıcı sil', () => confirmBox(`"${cu.name}" ve tüm geçmişi kalıcı silinsin mi? Geri alınamaz.`, 'Evet, kalıcı sil', async () => { if (await act('customer.delete', { id: cu.id }) !== false) { close(); after?.(); } }), 'danger'))));
+  d.className = 'small';
+}
 function editOwner(type, o) {
   const person = type === 'team';
   nameDialog({ heading: o ? (person ? 'Kişiyi düzenle' : 'Müşteriyi düzenle') : (person ? 'Yeni kişi' : 'Yeni müşteri'), value: o?.name,
@@ -259,7 +271,8 @@ function editOwner(type, o) {
       if (person) return act(o ? 'person.rename' : 'person.add', { id: o?.id, name });
       return act('customer.save', { id: o?.id, name, notes: o?.notes || '' });
     },
-    remove: o && (!person || S.people.length > 1) ? async () => { const ok = await act(person ? 'person.delete' : 'customer.delete', { id: o.id }); if (ok !== false) { owner = null; render(); } return ok; } : null,
+    extra: !person && o ? button('Sil / arşivle', () => removeClient(o, () => { owner = null; render(); }), 'link danger-text') : undefined,
+    remove: o && person && S.people.length > 1 ? async () => { const ok = await act(person ? 'person.delete' : 'customer.delete', { id: o.id }); if (ok !== false) { owner = null; render(); } return ok; } : null,
     removeText: `"${o?.name}" ve notları silinsin mi? İşleri silinmez.` });
 }
 
@@ -290,7 +303,7 @@ const COLUMNS = {
   team: [['Açık', s => s.open], ['Geciken', s => s.late, 'bad'], ['Biten', s => s.done], ['Zamanında', s => percent(s.onTime)], ['Olumlu not', s => s.good, 'good'], ['Olumsuz not', s => s.bad, 'bad']],
   clients: [['Açık iş', s => s.open], ['Biten iş', s => s.done], ['Gönderdiği', s => s.sent], ['Beklenen', s => s.waiting, 'bad'], ['En uzun bekleme', s => dayText(s.oldest)], ['Ort. dönüş', s => dayText(s.reply)], ['Olumlu', s => s.good, 'good'], ['Olumsuz', s => s.bad, 'bad']]
 };
-const ownersOf = type => type === 'team' ? S.people : [...S.customers].sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+const ownersOf = type => type === 'team' ? S.people : [...S.customers].filter(c => !c.archived).sort((a, b) => a.name.localeCompare(b.name, 'tr'));
 const openOwner = (type, id) => { owner = { type, id }; perfTab = type; page = 'performans'; render(); document.getElementById('main').scrollTop = 0; };
 const choices = (label, value, options, pick) => h('div', { class: 'choices', role: 'group', 'aria-label': label },
   options.map(([v, t]) => h('button', { type: 'button', class: v === value ? 'on' : '', 'aria-pressed': String(v === value), onclick: () => pick(v) }, t)));
@@ -308,6 +321,8 @@ function overview() {
           cols.map(([, get, cls]) => { const v = get(s); return h('td', { class: cls && v ? cls : '' }, v); }));
       }))))
       : h('p', { class: 'empty' }, 'Henüz müşteri yok. Soldaki "Müşteriler" başlığının yanındaki + ile ekle.'),
+    perfTab === 'clients' && S.customers.some(x => x.archived) ? h('section', { class: 'panel' }, h('h2', null, 'Arşivlenen müşteriler', h('span', null, S.customers.filter(x => x.archived).length)),
+      S.customers.filter(x => x.archived).map(o => h('div', { class: 'row spread' }, button(o.name, () => openOwner('clients', o.id), 'link name'), button('Geri getir', () => act('customer.archive', { id: o.id, on: false }), 'soft')))) : null,
     h('p', { class: 'dim' }, 'Sayılar karttaki sorumlu, müşteri ve tarih ile eklediğin notlardan hesaplanır. Açık, geciken ve beklenen her zaman bugünü gösterir.'));
 }
 
@@ -316,7 +331,7 @@ function ownerView() {
   const o = S[type === 'team' ? 'people' : 'customers'].find(x => x.id === id);
   if (!o) { owner = null; return overview(); }
   const client = type === 'clients', s = stats(type, id);
-  const d = drafts[id] || (drafts[id] = { kind: client ? 'sent' : 'note', tone: '', date: dayFrom(0), text: '', file: null, busy: false });
+  const d = drafts[id] || (drafts[id] = { kind: client ? 'done' : 'note', tone: '', date: dayFrom(0), text: '', file: null, busy: false });
   const set = (k, v) => { d[k] = v; render(); };
   const add = async () => {
     if (d.busy) return; d.busy = true;
@@ -330,7 +345,7 @@ function ownerView() {
   const items = [...itemsOf(id)].reverse().sort((a, b) => b.date.localeCompare(a.date));
   const waiting = items.filter(i => i.kind === 'ask' && !i.received).reverse();
   const shortDate = v => new Date(v + 'T12:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
-  const kinds = { note: 'Not', sent: 'Gönderdi', ask: 'İstedik' };
+  const kinds = { note: 'Not', sent: 'Gönderdi', ask: 'İstedik', done: 'Yapılan işlem' };
   const entry = i => h('div', { class: 'entry ' + i.tone },
     h('div', { class: 'grow' },
       h('div', { class: 'meta' }, h('strong', null, kinds[i.kind]), h('span', null, shortDate(i.date)),
@@ -340,23 +355,46 @@ function ownerView() {
       i.file ? h('a', { href: '/_blob/' + i.file, target: '_blank', rel: 'noopener' }, i.fileName) : null),
     i.kind === 'ask' ? button(i.received ? 'Geri al' : 'Geldi', () => act('journal.received', { ownerId: id, id: i.id, date: i.received ? null : dayFrom(0) })) : null,
     h('button', { type: 'button', class: 'remove', title: 'Notu sil', 'aria-label': 'Notu sil', onclick: () => confirmBox('Bu not silinsin mi?', 'Evet, sil', () => act('journal.remove', { ownerId: id, id: i.id })) }, '×'));
+  const notes = items.filter(i => i.kind !== 'done');
+  const fullDate = v => new Date(v + 'T12:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const hist = client ? [
+    ...S.cards.filter(c => c.customerId === id && (c.done || c.archived)).map(c => ({ date: c.doneAt ? stamp(new Date(c.doneAt)).slice(0, 10) : String(c.createdAt).slice(0, 10), card: c })),
+    ...items.filter(i => i.kind === 'done').map(i => ({ date: i.date, item: i }))
+  ].sort((a, b) => b.date.localeCompare(a.date)) : [];
+  const groups = [];
+  hist.forEach(e => { const m = new Date(e.date + 'T12:00').toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }); let g = groups.at(-1); if (!g || g.m !== m) groups.push(g = { m, list: [] }); g.list.push(e); });
+  const histEntry = e => {
+    const c = e.card, labels = c ? c.labels.map(l => nameOf('labels', l)).filter(Boolean).join(', ') : '';
+    const el = h('div', { class: 'entry' },
+      h('div', { class: 'grow' }, h('div', { class: 'meta' }, h('strong', null, c ? (c.archived ? 'Arşivlenen iş' : 'Biten iş') : 'Yapılan işlem'), h('span', null, fullDate(e.date))),
+        c ? h('div', { class: 'note' }, h('button', { type: 'button', class: 'link name', onclick: () => openCard(c.id) }, c.title), labels ? h('small', { class: 'dim' }, ' · ' + labels) : null) : h('div', { class: 'note' }, e.item.text)),
+      e.item ? h('button', { type: 'button', class: 'remove', title: 'Kaydı sil', 'aria-label': 'Kaydı sil', onclick: () => confirmBox('Bu kayıt silinsin mi?', 'Evet, sil', () => act('journal.remove', { ownerId: id, id: e.item.id })) }, '×') : null);
+    el.dataset.q = (c ? c.title + ' ' + labels : e.item.text).toLocaleLowerCase('tr');
+    return el;
+  };
+  const histBox = h('div', null, groups.map(g => h('div', { class: 'hist-month' }, h('h3', null, g.m), g.list.map(histEntry))));
+  const histSearch = h('input', { type: 'search', class: 'hist-search', placeholder: 'Geçmişte ara (ör. reklam, story, görsel)', 'aria-label': 'Geçmişte ara', oninput: e => {
+    const q = e.target.value.trim().toLocaleLowerCase('tr');
+    histBox.querySelectorAll('.entry').forEach(x => { x.hidden = !!q && !x.dataset.q.includes(q); });
+    histBox.querySelectorAll('.hist-month').forEach(m => { m.hidden = ![...m.querySelectorAll('.entry')].some(x => !x.hidden); }); } });
   const jobs = [...s.cards].sort((a, b) => a.done - b.done || (a.due || '9').localeCompare(b.due || '9'));
   return h('div', { class: 'perf' },
-    h('div', { class: 'row spread' }, h('div', { class: 'row' }, button('‹ Performans', () => { owner = null; render(); }, 'link'), h('h2', { class: 'who' }, o.name), button('Düzenle', () => editOwner(type, o), 'link')), periodPicker()),
+    h('div', { class: 'row spread' }, h('div', { class: 'row' }, button('‹ Performans', () => { owner = null; render(); }, 'link'), h('h2', { class: 'who' }, o.name), o.archived ? h('span', { class: 'tag' }, 'Arşivlendi') : null, o.archived ? button('Geri getir', () => act('customer.archive', { id: o.id, on: false }), 'soft') : null, button('Düzenle', () => editOwner(type, o), 'link')), periodPicker()),
     h('div', { class: 'stats' }, COLUMNS[type].map(([name, get, cls]) => { const v = get(s); return h('div', { class: 'stat ' + (cls && v ? cls : '') }, h('strong', null, v), h('span', null, name)); })),
     h('div', { class: 'two' },
       h('section', { class: 'panel stretch' }, h('h2', null, 'Not ekle'),
-        client ? choices('Kayıt türü', d.kind, [['sent', 'Müşteri gönderdi'], ['ask', 'Müşteriden istedik'], ['note', 'Not']], v => set('kind', v)) : null,
+        client ? choices('Kayıt türü', d.kind, [['done', 'Yapılan işlem'], ['sent', 'Müşteri gönderdi'], ['ask', 'Müşteriden istedik'], ['note', 'Not']], v => set('kind', v)) : null,
         h('textarea', { rows: 3, value: d.text, 'aria-label': 'Not metni', oninput: e => { d.text = e.target.value; },
-          placeholder: d.kind === 'sent' ? 'Ne gönderdi? Notun ne?' : d.kind === 'ask' ? 'Ne istedik?' : 'Gözlemini yaz' }),
-        d.kind === 'ask' ? null : choices('Değerlendirme', d.tone, [['good', 'Olumlu'], ['', 'Nötr'], ['bad', 'Olumsuz']], v => set('tone', v)),
+          placeholder: d.kind === 'done' ? 'Ne yapıldı? (ör. Aralık içerik planı hazırlandı)' : d.kind === 'sent' ? 'Ne gönderdi? Notun ne?' : d.kind === 'ask' ? 'Ne istedik?' : 'Gözlemini yaz' }),
+        d.kind === 'ask' || d.kind === 'done' ? null : choices('Değerlendirme', d.tone, [['good', 'Olumlu'], ['', 'Nötr'], ['bad', 'Olumsuz']], v => set('tone', v)),
         h('div', { class: 'row spread' }, h('div', { class: 'row' }, h('input', { type: 'date', value: d.date, 'aria-label': 'Not tarihi', onchange: e => { d.date = e.target.value; } }),
           client ? button(d.file ? d.file.name : 'Dosya ekle', () => fileInput.click(), 'link') : null, fileInput), button('Ekle', add, 'primary'))),
       h('section', { class: 'panel stretch' }, h('h2', null, 'İşleri', h('span', null, jobs.length)),
         jobs.length ? h('div', { class: 'jobs' }, jobs.map(c => cardEl(c, c.listId, true))) : h('p', { class: 'dim' }, client ? 'Bir kartta bu müşteriyi seçince burada görünür.' : 'Bir kartta bu kişiyi sorumlu seçince burada görünür.'))),
+    client ? h('section', { class: 'panel stretch' }, h('h2', null, 'Geçmiş', h('span', null, hist.length)), h('p', { class: 'dim' }, 'Biten ve arşivlenen kartlar ile elle eklediğin yapılan işlemler.'), hist.length ? [histSearch, histBox] : h('p', { class: 'dim' }, 'Henüz kayıt yok. Soldan "Yapılan işlem" ekleyebilir ya da bu müşterinin bir kartını bitirebilirsin.')) : null,
     waiting.length ? h('section', { class: 'panel stretch' }, h('h2', null, 'Müşteriden beklenenler', h('span', null, waiting.length)), waiting.map(entry)) : null,
-    h('section', { class: 'panel stretch' }, h('h2', null, 'Notlar', h('span', null, items.length)),
-      items.length ? items.map(entry) : h('p', { class: 'dim' }, 'Henüz not yok.')));
+    h('section', { class: 'panel stretch' }, h('h2', null, 'Notlar', h('span', null, notes.length)),
+      notes.length ? notes.map(entry) : h('p', { class: 'dim' }, 'Henüz not yok.')));
 }
 
 function side() {
@@ -372,7 +410,8 @@ function side() {
         h('span', { class: 'dim', title: 'Açık iş' }, s.open));
     }),
     ownersOf(type).length ? null : h('p', { class: 'dim' }, 'Henüz yok'));
-  document.getElementById('side').replaceChildren(group('Ekip', 'team', 'Kişi ekle'), group('Müşteriler', 'clients', 'Müşteri ekle'));
+  const agents = agSide(); // [agents]
+  document.getElementById('side').replaceChildren(group('Ekip', 'team', 'Kişi ekle'), ...(agents ? [agents] : []), group('Müşteriler', 'clients', 'Müşteri ekle'));
 }
 
 function openCard(cardId) {
@@ -382,10 +421,21 @@ function openCard(cardId) {
   const title = h('input', { class: 'card-title', value: original.title, 'aria-label': 'İşin adı' });
   const desc = h('textarea', { rows: 4, value: original.desc, placeholder: 'Detay veya not yaz', 'aria-label': 'Not' });
   const pick = (field, coll, empty, label) => {
-    const el = h('select', { 'aria-label': label, onchange: () => act('card.update', { id: cardId, [field]: el.value || null }) }, h('option', { value: '' }, empty), S[coll].map(x => h('option', { value: x.id }, x.name)));
+    const el = h('select', { 'aria-label': label, onchange: () => act('card.update', { id: cardId, [field]: el.value || null }) }, h('option', { value: '' }, empty), S[coll].filter(x => !x.archived || x.id === original[field]).map(x => h('option', { value: x.id }, x.name + (x.archived ? ' (arşiv)' : ''))));
     el.value = original[field] || ''; return el;
   };
   const who = pick('assigneeId', 'people', 'Seçilmedi', 'Sorumlu'), client = pick('customerId', 'customers', 'Seçilmedi', 'Müşteri');
+  const dropClient = button('Sil / arşivle', () => { const cu = S.customers.find(x => x.id === c()?.customerId); if (cu) removeClient(cu, fillClient); }, 'link danger-text');
+  const fillClient = () => {
+    const cur = c()?.customerId || '';
+    client.replaceChildren(h('option', { value: '' }, 'Seçilmedi'), ...S.customers.filter(x => !x.archived || x.id === cur).map(x => h('option', { value: x.id }, x.name + (x.archived ? ' (arşiv)' : ''))));
+    client.value = cur; dropClient.hidden = !client.value;
+  };
+  client.addEventListener('change', () => { dropClient.hidden = !client.value; });
+  dropClient.hidden = !client.value;
+  const newClient = button('+ Yeni müşteri', () => nameDialog({ heading: 'Yeni müşteri', save: async name => {
+    const cu = await act('customer.save', { name, notes: '' }); if (cu === false) return false;
+    await act('card.update', { id: cardId, customerId: cu.id }); fillClient(); return cu; } }), 'link');
   const due = h('input', { type: 'datetime-local', value: original.due || '', 'aria-label': 'Tarih', onchange: () => save() });
   let base = { title: title.value, desc: desc.value, due: due.value }, deleted = false;
   // Send only fields edited here, so changes made meanwhile in another window are not overwritten.
@@ -426,7 +476,7 @@ function openCard(cardId) {
     title, status,
     h('div', { class: 'block priority' }, h('h3', null, 'Öncelik'), priority),
     h('div', { class: 'block' }, h('h3', null, 'Etiketler'), labels),
-    h('div', { class: 'pair' }, h('div', { class: 'block' }, h('h3', null, 'Sorumlu'), who), h('div', { class: 'block' }, h('h3', null, 'Müşteri'), client)),
+    h('div', { class: 'pair' }, h('div', { class: 'block' }, h('h3', null, 'Sorumlu'), who), h('div', { class: 'block' }, h('h3', null, 'Müşteri'), client, h('div', { class: 'row' }, newClient, dropClient))),
     h('div', { class: 'block' }, h('h3', null, 'Tarih'), h('div', { class: 'row' }, due,
       button('Bugün', setDue(dayFrom(0) + 'T18:00'), 'soft'), button('Yarın', setDue(dayFrom(1) + 'T10:00'), 'soft'), button('Tarihi sil', setDue(''), 'link'))),
     h('div', { class: 'block' }, h('h3', null, 'Not'), desc),
@@ -492,7 +542,8 @@ function render() {
   if (!S) return;
   const main = document.getElementById('main'), el = document.activeElement;
   // Do not rebuild while the user is typing in the page; catch up when focus leaves.
-  if (el && el.closest('#main') && el.matches('input:not([type=checkbox]),textarea') && !(el.dataset.list && !el.value)) { pending = true; return; }
+  if (el && el.closest('#main') && (el.matches('input:not([type=checkbox]),textarea') || el.isContentEditable) && !(el.dataset.list && !el.value)) { pending = true; return; }
+  if (mn.drag) { pending = true; return; }
   pending = false;
   if (!S.boards.some(b => b.id === boardId)) boardId = S.boards[0].id;
   const late = S.cards.filter(c => !c.done && !c.archived && c.due && new Date(c.due) <= new Date()).length;

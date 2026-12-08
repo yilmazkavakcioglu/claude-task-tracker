@@ -5,8 +5,8 @@ type: software
 authors:
   - family-names: "Kavakçıoğlu"
     given-names: "Yılmaz"
-version: 1.0.0
-date-released: 2026-12-02
+version: 1.1.0
+date-released: 2026-12-08
 license: MIT
 repository-code: "https://github.com/yilmazkavakcioglu/claude-task-tracker"
 keywords:

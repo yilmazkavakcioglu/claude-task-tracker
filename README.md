@@ -6,15 +6,17 @@
 
 > The interface is in Turkish. Arayüz Türkçedir — Türkçe açıklama aşağıda.
 
-**Author:** [Yılmaz Kavakçıoğlu](https://github.com/yilmazkavakcioglu) · **License:** MIT · **Version:** 1.0.0
+**Author:** [Yılmaz Kavakçıoğlu](https://github.com/yilmazkavakcioglu) · **License:** MIT · **Version:** 1.1.0
 
 ## Features
-- **Kanban boards and cards:** columns, drag and drop, due dates, priority stars, colored labels, checklists, comments, archive, recurring tasks.
+- **Kanban boards and cards:** several boards, columns, drag and drop, due dates, priority stars, colored labels, checklists, comments, archive, recurring tasks. A card moved to Done gets a completion date stamp.
 - **Today and performance views:** daily and weekly view, summaries per person and per client.
 - **Reminders:** notifications based on a card's due date (while the app is open; desktop notifications in the Claude desktop app).
 - **AI assistant:** commands like "star this card" or "sort this column by date"; asks for confirmation before critical changes. There is no delete tool.
-- **Business development page:** note boards (notes, sticky notes, to-do list) and a per-client idea chat with saved history.
-- **Agents:** ready-made helpers — Follow-up, Researcher, Reporter.
+- **Clients and journal:** link cards to clients and keep a journal per client.
+- **Business development page:** note boards and a per-client idea chat with saved history; the chat uses that client's cards as context.
+- **Client notes:** free-form notes board with formatting, colors, full-screen mode and history.
+- **Agents:** ready-made helpers (Follow-up, Researcher, Reporter) plus your own custom agents. They can be removed completely in Settings.
 - **Backup:** one-click JSON export and import.
 
 ## How it works
@@ -31,11 +33,12 @@ Source lives in `src/`; rebuild `dist/index.html` with `python3 build.py`.
 
 | What | Where |
 |---|---|
-| What the idea chat knows about you | `src/devchat.js` → `DEV_ABOUT` |
+| Role and tone of the idea chat | `src/devchat.js` (system prompt) |
 | Default labels, columns and agents | `src/store.js` → `defaults()` |
 | Colors and sizes | `src/style.css` |
 | Mascot lines and look | `src/mascot.js` |
-| Board types | `src/boards.js` |
+| Board types | `src/boards.js`, `src/canvas.js` |
+| Agents | `src/agents.js` |
 | AI commands (tools) | `src/ai.js` (max 16 tools per request) |
 
 Easiest way to change it: give the repository to Claude and say "change X, then build and publish it as an artifact".

@@ -138,7 +138,7 @@ async function setupDesktop(d) {
   try { if (await d.permissions?.state('menu-bar') === 'granted') await setTray(); } catch {}
   refreshDesktop();
 }
-const setTray = () => desktop.tray.set({ icon: icon(), iconIsTemplate: false, toolTip: 'Task Tracker', click: () => desktop.window.show() });
+const setTray = () => desktop.tray.set({ icon: icon(), iconIsTemplate: false, toolTip: 'İş Takip', click: () => desktop.window.show() });
 // Asking the desktop app takes a round trip, so the page reads a remembered answer and never waits for it.
 let deskNow = { app: false, install: 'unavailable' };
 async function refreshDesktop() {
@@ -191,7 +191,7 @@ const api = {
     await desktop.permissions.request(['notifications', 'menu-bar']);
     const p = await desktop.permissions.state();
     if (p['menu-bar'] === 'granted') await setTray().catch(() => {});
-    if (p.notifications === 'granted') await desktop.notification.show({ body: 'Task Tracker bildirimleri açık.' }); else { await desktop.permissions.manage(); }
+    if (p.notifications === 'granted') await desktop.notification.show({ body: 'İş Takip bildirimleri açık.' }); else { await desktop.permissions.manage(); }
     refreshDesktop();
   },
   async exportData() {

@@ -42,7 +42,7 @@ async function aiAnswer(q, yes) {
   emit('changed');
 }
 
-const AI_RULES = `Sen "Task Tracker" uygulamasının asistanısın. İki işin var:
+const AI_RULES = `Sen "İş Takip" uygulamasının asistanısın. İki işin var:
 1) Kullanıcının komutunu sana verilen araçlarla uygulamada yerine getirmek.
 2) Soru ve yardım isteklerini yanıtlamak: durum özeti, gün/hafta planı, önceliklendirme, performans yorumu, metin, mesaj taslağı, içerik fikri, işi adımlara bölme ve genel bilgi.
 Kurallar:
@@ -73,7 +73,7 @@ function aiData(currentBoard) {
   const head = {
     simdi: localStamp(now), gunler: days, suAnkiBolumId: currentBoard,
     bolumler: d.boards.map(b => ({ id: b.id, ad: b.name, alanlar: d.lists.filter(l => l.boardId === b.id).sort((a, c) => a.order - c.order).map(l => ({ id: l.id, ad: l.name, bitisAlani: l.done || undefined, siralama: SORT_SHORT[l.sort] })) })),
-    ekip: d.people.map(p => ({ id: p.id, ad: p.name })), musteriler: d.customers.map(c => ({ id: c.id, ad: c.name })),
+    ekip: d.people.map(p => ({ id: p.id, ad: p.name })), musteriler: d.customers.filter(c => !c.archived).map(c => ({ id: c.id, ad: c.name })),
     acikIsSayisi: open.length, bitenIsSayisi: live.length - open.length, acikIsler: []
   };
   // Stay well inside the prompt limit; the search tool reaches whatever is left out.
@@ -163,16 +163,16 @@ function aiTools(currentBoard, record, askUser) {
           : { acikIs: s.open, geciken: s.late, bitenIs: s.done, zamanindaYuzde: s.onTime, olumluNot: s.good, olumsuzNot: s.bad };
       };
       return { ad: aiName(client ? 'customers' : 'people', p.id), son7Gun: numbers('7'), son30Gun: numbers('30'), tumu: numbers('all'),
-        notlar: [...itemsOf(p.id)].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 50).map(i => ({ id: i.id, tur: { note: 'not', sent: 'gönderdi', ask: 'istedik' }[i.kind], tarih: i.date, metin: aiClip(i.text, 300), ton: i.tone || undefined, geldigiTarih: i.received || undefined })) };
+        notlar: [...itemsOf(p.id)].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 50).map(i => ({ id: i.id, tur: { note: 'not', sent: 'gönderdi', ask: 'istedik', done: 'yapıldı' }[i.kind], tarih: i.date, metin: aiClip(i.text, 300), ton: i.tone || undefined, geldigiTarih: i.received || undefined })) };
     }),
-    tool('not_ekle', 'Kişi veya müşteri için performans notu yazar. Müşteride tur "gonderdi" (müşterinin yolladığı şey) veya "istedik" (müşteriden beklenen şey) de olabilir.', {
-      id: aiStr('Kişi veya müşteri kimliği'), metin: aiStr('Not'), tur: aiStr('not, gonderdi veya istedik', { enum: ['not', 'gonderdi', 'istedik'] }), ton: aiStr('olumlu veya olumsuz; belli değilse gönderme', { enum: ['olumlu', 'olumsuz'] }), tarih: aiStr('YYYY-MM-DD; boşsa bugün')
+    tool('not_ekle', 'Kişi veya müşteri için performans notu yazar. Müşteride tur "gonderdi" (müşterinin yolladığı şey) veya "istedik" (müşteriden beklenen şey) de olabilir. Müşteri için yapılan işi kaydetmek için tur "yapildi" kullan.', {
+      id: aiStr('Kişi veya müşteri kimliği'), metin: aiStr('Not'), tur: aiStr('not, gonderdi, istedik veya yapildi', { enum: ['not', 'gonderdi', 'istedik', 'yapildi'] }), ton: aiStr('olumlu veya olumsuz; belli değilse gönderme', { enum: ['olumlu', 'olumsuz'] }), tarih: aiStr('YYYY-MM-DD; boşsa bugün')
     }, ['id', 'metin'], p => {
       const client = store.data.customers.some(c => c.id === p.id);
-      if (!client && p.tur && p.tur !== 'not') throw new Error('"gonderdi" ve "istedik" yalnızca müşteriler için');
+      if (!client && p.tur && p.tur !== 'not') throw new Error('"gonderdi", "istedik" ve "yapildi" yalnızca müşteriler için');
       const date = p.tarih || localStamp(new Date()).slice(0, 10);
-      run('journal.add', { ownerId: p.id, text: p.metin, date, kind: { gonderdi: 'sent', istedik: 'ask' }[p.tur] || 'note', tone: { olumlu: 'good', olumsuz: 'bad' }[p.ton] || '' });
-      record([`Not eklendi: ${aiName(client ? 'customers' : 'people', p.id)}`, { gonderdi: 'Gönderdi', istedik: 'İstedik' }[p.tur], aiClip(p.metin, 120)]);
+      run('journal.add', { ownerId: p.id, text: p.metin, date, kind: { gonderdi: 'sent', istedik: 'ask', yapildi: 'done' }[p.tur] || 'note', tone: { olumlu: 'good', olumsuz: 'bad' }[p.ton] || '' });
+      record([`Not eklendi: ${aiName(client ? 'customers' : 'people', p.id)}`, { gonderdi: 'Gönderdi', istedik: 'İstedik', yapildi: 'Yapıldı' }[p.tur], aiClip(p.metin, 120)]);
       return { ok: true };
     }),
     tool('beklenen_geldi', 'Müşteriden istenen bir şeyi geldi olarak işaretler. Not kimliği kayit_oku ile alınır.', { musteriId: aiStr('Müşteri kimliği'), notId: aiStr('Not kimliği'), tarih: aiStr('YYYY-MM-DD; boşsa bugün') }, ['musteriId', 'notId'], p => {

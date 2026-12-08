@@ -11,7 +11,7 @@ def sub(s, a, b):
 
 rem = read('src/reminders.js').replace("const { localStamp } = require('./store');", "")
 rem = sub(rem, "module.exports = { collectReminders, dueAgents };", "")
-order = ['store', None, 'bridge', 'ai', 'mascot', 'devchat', 'boards', 'emoji', 'ui']
+order = ['store', None, 'bridge', 'ai', 'mascot', 'devchat', 'boards', 'canvas', 'agents', 'emoji', 'ui']
 parts = [rem if n is None else read(f'src/{n}.js') for n in order]
 js = '\n'.join(parts)
 assert '</script' not in js
